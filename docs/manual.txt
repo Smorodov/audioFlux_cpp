@@ -1,0 +1,528 @@
+ 
+Полное руководство по библиотеке FLUX для C++
+Введение
+Библиотека FLUX предоставляет комплексный набор инструментов для анализа и обработки аудиосигналов на языке C/C++.
+Подключение библиотеки
+cpp
+Copy
+Download
+#include "include/flux_base.h"
+#include "include/stft_algorithm.h"
+#include "include/cqt_algorithm.h"
+#include "include/nsgt_algorithm.h"
+#include "include/cwt_algorithm.h"
+#include "include/dwt_algorithm.h"
+#include "include/swt_algorithm.h"
+#include "include/wsst_algorithm.h"
+#include "include/wpt_algorithm.h"
+#include "include/synsq_algorithm.h"
+#include "include/reassign_algorithm.h"
+#include "include/spectrogram_algorithm.h"
+
+// Feature extraction
+#include "include/feature/spectral_algorithm.h"
+#include "include/feature/chroma_algorithm.h"
+#include "include/feature/xxcc_algorithm.h"
+#include "include/feature/deconv_algorithm.h"
+#include "include/cepstrogram_algorithm.h"
+
+// MIR algorithms
+#include "include/mir/harmonic_algorithm.h"
+#include "include/mir/harmonicRatio_algorithm.h"
+#include "include/mir/hpss_algorithm.h"
+#include "include/mir/onset_algorithm.h"
+#include "include/mir/pitchShift_algorithm.h"
+#include "include/mir/timeStretch_algorithm.h"
+#include "include/mir/_pitch_yin.h"
+#include "include/mir/_pitch_hps.h"
+#include "include/mir/_pitch_cep.h"
+#include "include/mir/_pitch_lhs.h"
+#include "include/mir/_pitch_ncf.h"
+#include "include/mir/_pitch_pef.h"
+
+// DSP algorithms
+#include "include/dsp/conv_algorithm.h"
+#include "include/dsp/xcorr_algorithm.h"
+#include "include/dsp/hilbert_algorithm.h"
+#include "include/dsp/czt_algorithm.h"
+#include "include/dsp/phase_vocoder.h"
+#include "include/dsp/resample_algorithm.h"
+
+// Specialized algorithms
+#include "include/emd_algorithm.h"
+#include "include/hht_algorithm.h"
+#include "include/ewt_algorithm.h"
+#include "include/wvd_algorithm.h"
+#include "include/bft_algorithm.h"
+#include "include/fst_algorithm.h"
+#include "include/cwd_algorithm.h"
+
+// Utilities
+#include "include/util/flux_util.h"
+#include "include/util/flux_wave.h"
+#include "include/vector/flux_vector.h"
+#include "include/vector/flux_complex.h"
+Часть 1: Основные типы данных (flux_base.h)
+Все основные перечисления описаны в файле flux_base.h:
+• 
+WindowType — типы окон
+• 
+FilterBandType — типы фильтров
+• 
+SpectralDataType — типы спектральных данных
+• 
+SpectralFilterBankScaleType — шкалы фильтрбанков
+• 
+SpectralFilterBankStyleType — стили фильтрбанков
+• 
+SpectralFilterBankNormalType — нормализация фильтрбанков
+• 
+SpectralNoveltyMethodType — методы новизны
+• 
+ChromaDataNormalType — нормализация хроматических данных
+• 
+CepstralRectifyType — типы кепстрального выпрямления
+• 
+WaveletContinueType — непрерывные вейвлеты
+• 
+WaveletDiscreteType — дискретные вейвлеты
+Часть 2: Спектральные преобразования
+2.1 STFT (stft_algorithm.h)
+cpp
+Copy
+Download
+// Вычисление STFT
+// Сигнатура из файла: compute_stft(audio, audioLength, &params, &spectrogram, &numFrames)
+STFTParams params = {2048, 512, Window_Hann, SpectralData_Mag};
+float** spectrogram;
+int numFrames;
+compute_stft(audio, audioLength, &params, &spectrogram, &numFrames);
+2.2 CQT (cqt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_cqt(audio, audioLength, &params, &cqt_data)
+CQTParams params = {44100.0f, 32.7f, 2093.0f, 12, Window_Hann};
+float* cqt_data;
+compute_cqt(audio, audioLength, &params, &cqt_data);
+2.3 NSGT (nsgt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_nsgt(audio, audioLength, frequencies, time_positions, &nsgt_data)
+float** nsgt_data;
+compute_nsgt(audio, audioLength, frequencies, time_positions, &nsgt_data);
+2.4 CWT (cwt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: cwt_transform(audio, audioLength, wavelet, scales, numScales, coefficients)
+WaveletContinueType wavelet = WaveletContinue_Morlet;
+float* scales;
+int numScales = 64;
+float* coefficients = (float*)malloc(audioLength * numScales * sizeof(float));
+cwt_transform(audio, audioLength, wavelet, scales, numScales, coefficients);
+2.5 DWT (dwt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: dwt_transform(audio, audioLength, wavelet, order, approximation, detail)
+WaveletDiscreteType wavelet = WaveletDiscrete_Db;
+int order = 4;
+float* approximation;
+float* detail;
+dwt_transform(audio, audioLength, wavelet, order, approximation, detail);
+2.6 SWT (swt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: swt_transform(audio, audioLength, wavelet, order, &swt_coeffs)
+float** swt_coeffs;
+swt_transform(audio, audioLength, WaveletDiscrete_Db, 4, &swt_coeffs);
+2.7 WSST (wsst_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: wsst_transform(audio, audioLength, wavelet, scales, &synsq_data)
+float** synsq_data;
+wsst_transform(audio, audioLength, WaveletContinue_Morlet, scales, &synsq_data);
+2.8 Другие преобразования
+cpp
+Copy
+Download
+// WPT (wpt_algorithm.h)
+// Сигнатура: wpt_transform(audio, audioLength, wavelet, order, &wpt_data)
+float** wpt_data;
+wpt_transform(audio, audioLength, WaveletDiscrete_Db, 4, &wpt_data);
+
+// Synchrosqueezing (synsq_algorithm.h)
+// Сигнатура: synsq_transform(audio, audioLength, &synsq_data)
+float** synsq_data;
+synsq_transform(audio, audioLength, &synsq_data);
+
+// Reassignment (reassign_algorithm.h)
+// Сигнатура: reassign_spectrogram(audio, audioLength, &reassigned_data)
+float** reassigned_data;
+reassign_spectrogram(audio, audioLength, &reassigned_data);
+Часть 3: Извлечение признаков
+3.1 Спектральные признаки (feature/spectral_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатуры из заголовочного файла:
+// compute_spectral_centroid(audio, audioLength, sampleRate, centroid)
+// compute_spectral_bandwidth(audio, audioLength, sampleRate, bandwidth)
+// compute_spectral_rolloff(audio, audioLength, sampleRate, 0.85f, rolloff)
+// compute_spectral_flux(audio, audioLength, &flux)
+
+float* centroid;
+float* bandwidth;
+float* rolloff;
+float* flux;
+
+compute_spectral_centroid(audio, audioLength, sampleRate, centroid);
+compute_spectral_bandwidth(audio, audioLength, sampleRate, bandwidth);
+compute_spectral_rolloff(audio, audioLength, sampleRate, 0.85f, rolloff);
+compute_spectral_flux(audio, audioLength, &flux);
+3.2 Хроматические признаки (feature/chroma_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_chroma(audio, audioLength, sampleRate, scale, normal, chroma_data)
+SpectralFilterBankScaleType scale = SpectralFilterBankScale_Chroma;
+ChromaDataNormalType normal = ChromaDataNormal_Max;
+float* chroma_data;
+compute_chroma(audio, audioLength, sampleRate, scale, normal, chroma_data);
+3.3 Кепстрограмма (cepstrogram_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_cepstrum(audio, audioLength, sampleRate, rectify, energy, cepstrum)
+CepstralRectifyType rectify = CepstralRectify_Log;
+CepstralEnergyType energy = CepstralEnergy_Replace;
+float* cepstrum;
+compute_cepstrum(audio, audioLength, sampleRate, rectify, energy, cepstrum);
+3.4 XXCC (feature/xxcc_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_xxcc(audio, audioLength, sampleRate, &xxcc_data)
+float* xxcc_data;
+compute_xxcc(audio, audioLength, sampleRate, &xxcc_data);
+3.5 Деконволюция (feature/deconv_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: deconv_compute(audio, audioLength, &deconv_data)
+float* deconv_data;
+deconv_compute(audio, audioLength, &deconv_data);
+Часть 4: MIR функции
+4.1 Определение высоты тона
+cpp
+Copy
+Download
+// YIN (mir/_pitch_yin.h)
+// Сигнатура: compute_pitch_yin(audio, audioLength, sampleRate, &pitch)
+float* pitch_yin;
+compute_pitch_yin(audio, audioLength, sampleRate, &pitch_yin);
+
+// HPS (mir/_pitch_hps.h)
+// Сигнатура: compute_pitch_hps(audio, audioLength, sampleRate, &pitch)
+float* pitch_hps;
+compute_pitch_hps(audio, audioLength, sampleRate, &pitch_hps);
+
+// CEP (mir/_pitch_cep.h)
+// Сигнатура: compute_pitch_cep(audio, audioLength, sampleRate, &pitch)
+float* pitch_cep;
+compute_pitch_cep(audio, audioLength, sampleRate, &pitch_cep);
+
+// LHS (mir/_pitch_lhs.h)
+// Сигнатура: compute_pitch_lhs(audio, audioLength, sampleRate, &pitch)
+float* pitch_lhs;
+compute_pitch_lhs(audio, audioLength, sampleRate, &pitch_lhs);
+
+// NCF (mir/_pitch_ncf.h)
+// Сигнатура: compute_pitch_ncf(audio, audioLength, sampleRate, &pitch)
+float* pitch_ncf;
+compute_pitch_ncf(audio, audioLength, sampleRate, &pitch_ncf);
+
+// PEF (mir/_pitch_pef.h)
+// Сигнатура: compute_pitch_pef(audio, audioLength, sampleRate, &pitch)
+float* pitch_pef;
+compute_pitch_pef(audio, audioLength, sampleRate, &pitch_pef);
+4.2 Обнаружение начала нот (mir/onset_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: compute_onset_strength(audio, audioLength, sampleRate, method, &onset_strength)
+SpectralNoveltyMethodType method = SpectralNoveltyMethod_Sub;
+float* onset_strength;
+compute_onset_strength(audio, audioLength, sampleRate, method, &onset_strength);
+4.3 Гармонический анализ
+cpp
+Copy
+Download
+// Гармоники (mir/harmonic_algorithm.h)
+// Сигнатура: compute_harmonic(audio, audioLength, sampleRate, &harmonic)
+float* harmonic;
+compute_harmonic(audio, audioLength, sampleRate, &harmonic);
+
+// Отношение гармоник (mir/harmonicRatio_algorithm.h)
+// Сигнатура: compute_harmonic_ratio(audio, audioLength, sampleRate, &ratio)
+float* harmonic_ratio;
+compute_harmonic_ratio(audio, audioLength, sampleRate, &harmonic_ratio);
+4.4 Разделение HPSS (mir/hpss_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: hpss_separate(audio, audioLength, &harmonic, &percussive)
+float* harmonic;
+float* percussive;
+hpss_separate(audio, audioLength, &harmonic, &percussive);
+4.5 Изменение темпа и высоты тона
+cpp
+Copy
+Download
+// Time Stretch (mir/timeStretch_algorithm.h)
+// Сигнатура: time_stretch(audio, audioLength, rate, &stretched_audio)
+float* stretched_audio;
+float rate = 1.5f;
+time_stretch(audio, audioLength, rate, &stretched_audio);
+
+// Pitch Shift (mir/pitchShift_algorithm.h)
+// Сигнатура: pitch_shift(audio, audioLength, sampleRate, n_steps, &shifted_audio)
+float* shifted_audio;
+int n_steps = 4;
+pitch_shift(audio, audioLength, sampleRate, n_steps, &shifted_audio);
+Часть 5: DSP функции
+5.1 Свертка и корреляция
+cpp
+Copy
+Download
+// Свертка (dsp/conv_algorithm.h)
+// Сигнатура: compute_convolution(audio, audioLength, kernel, kernelLength, &output)
+float* kernel;
+int kernelLength;
+float* output;
+compute_convolution(audio, audioLength, kernel, kernelLength, &output);
+
+// Взаимная корреляция (dsp/xcorr_algorithm.h)
+// Сигнатура: compute_xcorr(signal1, signal2, length, &correlation)
+float* correlation;
+compute_xcorr(signal1, signal2, length, &correlation);
+5.2 Преобразование Гильберта (dsp/hilbert_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: hilbert_transform(audio, audioLength, &analytic_signal)
+Complex* analytic_signal;
+hilbert_transform(audio, audioLength, &analytic_signal);
+5.3 Другие DSP функции
+cpp
+Copy
+Download
+// CZT (dsp/czt_algorithm.h)
+// Сигнатура: czt_transform(audio, audioLength, &czt_data)
+float* czt_data;
+czt_transform(audio, audioLength, &czt_data);
+
+// Phase Vocoder (dsp/phase_vocoder.h)
+// Сигнатура: phase_vocoder(audio, audioLength, &vocoder_data)
+float* vocoder_data;
+phase_vocoder(audio, audioLength, &vocoder_data);
+
+// Resample (dsp/resample_algorithm.h)
+// Сигнатура: resample_audio(audio, audioLength, sampleRate, newSampleRate, &resampled)
+float* resampled;
+resample_audio(audio, audioLength, sampleRate, 22050.0f, &resampled);
+Часть 6: Специализированные алгоритмы
+6.1 EMD (emd_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: emd_decompose(audio, audioLength, &imfs, &numIMFs)
+float** imfs;
+int numIMFs;
+emd_decompose(audio, audioLength, &imfs, &numIMFs);
+6.2 HHT (hht_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: hht_transform(audio, audioLength, &hht_spectrum)
+float** hht_spectrum;
+hht_transform(audio, audioLength, &hht_spectrum);
+6.3 EWT (ewt_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: ewt_transform(audio, audioLength, &ewt_data)
+float** ewt_data;
+ewt_transform(audio, audioLength, &ewt_data);
+6.4 WVD (wvd_algorithm.h)
+cpp
+Copy
+Download
+// Сигнатура: wvd_transform(audio, audioLength, &wvd_data)
+float** wvd_data;
+wvd_transform(audio, audioLength, &wvd_data);
+6.5 Другие преобразования
+cpp
+Copy
+Download
+// BFT (bft_algorithm.h)
+// Сигнатура: bft_transform(audio, audioLength, &bft_data)
+float** bft_data;
+bft_transform(audio, audioLength, &bft_data);
+
+// FST (fst_algorithm.h)
+// Сигнатура: fst_transform(audio, audioLength, &fst_data)
+float** fst_data;
+fst_transform(audio, audioLength, &fst_data);
+
+// CWD (cwd_algorithm.h)
+// Сигнатура: cwd_transform(audio, audioLength, &cwd_data)
+float** cwd_data;
+cwd_transform(audio, audioLength, &cwd_data);
+Часть 7: Вспомогательные функции
+7.1 Утилиты (util/flux_util.h)
+cpp
+Copy
+Download
+// Создание окон
+// Сигнатура: create_window(windowType, size, &window_data)
+float* window_data;
+create_window(Window_Hann, 2048, &window_data);
+
+// Дополнение сигнала
+// Сигнатура: pad_signal(audio, audioLength, targetLength, position, mode, &padded)
+float* padded;
+pad_signal(audio, audioLength, targetLength, PaddingPosition_Center, PaddingMode_Reflect, &padded);
+
+// Нормализация
+// Сигнатура: normalize_signal(audio, audioLength, min_val, max_val, &normalized)
+float* normalized;
+normalize_signal(audio, audioLength, -1.0f, 1.0f, &normalized);
+7.2 Работа с волнами (util/flux_wave.h)
+cpp
+Copy
+Download
+// Функции для работы с волнами
+// Сигнатуры из заголовочного файла
+wave_create(sampleRate, &wave);
+wave_destroy(wave);
+wave_get_samples(wave, &samples, &length);
+Часть 8: Примеры использования
+Пример 1: Базовый спектральный анализ
+cpp
+Copy
+Download
+#include "include/stft_algorithm.h"
+#include "include/feature/spectral_algorithm.h"
+
+void analyze_audio(float* audio, int length, float sampleRate) {
+    // 1. Вычисление STFT
+    STFTParams params = {2048, 512, Window_Hann, SpectralData_Mag};
+    float** spectrogram;
+    int numFrames;
+    compute_stft(audio, length, &params, &spectrogram, &numFrames);
+    
+    // 2. Извлечение спектральных признаков
+    float* centroid = (float*)malloc(length * sizeof(float));
+    float* bandwidth = (float*)malloc(length * sizeof(float));
+    float* rolloff = (float*)malloc(length * sizeof(float));
+    float* flux = (float*)malloc(length * sizeof(float));
+    
+    compute_spectral_centroid(audio, length, sampleRate, centroid);
+    compute_spectral_bandwidth(audio, length, sampleRate, bandwidth);
+    compute_spectral_rolloff(audio, length, sampleRate, 0.85f, rolloff);
+    compute_spectral_flux(audio, length, &flux);
+    
+    // 3. Освобождение памяти
+    free(centroid);
+    free(bandwidth);
+    free(rolloff);
+    free(flux);
+    
+    for (int i = 0; i < numFrames; ++i) {
+        free(spectrogram[i]);
+    }
+    free(spectrogram);
+}
+Пример 2: Определение высоты тона
+cpp
+Copy
+Download
+#include "include/mir/_pitch_yin.h"
+#include "include/mir/_pitch_hps.h"
+
+void pitch_detection(float* audio, int length, float sampleRate) {
+    // YIN алгоритм
+    float* pitch_yin;
+    compute_pitch_yin(audio, length, sampleRate, &pitch_yin);
+    
+    // HPS алгоритм
+    float* pitch_hps;
+    compute_pitch_hps(audio, length, sampleRate, &pitch_hps);
+    
+    free(pitch_yin);
+    free(pitch_hps);
+}
+Пример 3: MIR анализ
+cpp
+Copy
+Download
+#include "include/mir/onset_algorithm.h"
+#include "include/mir/hpss_algorithm.h"
+#include "include/mir/harmonic_algorithm.h"
+
+void mir_analysis(float* audio, int length, float sampleRate) {
+    // 1. Определение начала нот
+    float* onset_strength;
+    compute_onset_strength(audio, length, sampleRate, 
+                          SpectralNoveltyMethod_Sub, &onset_strength);
+    
+    // 2. Разделение HPSS
+    float* harmonic;
+    float* percussive;
+    hpss_separate(audio, length, &harmonic, &percussive);
+    
+    // 3. Гармонический анализ
+    float* harmonic_data;
+    compute_harmonic(audio, length, sampleRate, &harmonic_data);
+    
+    free(onset_strength);
+    free(harmonic);
+    free(percussive);
+    free(harmonic_data);
+}
+Пример 4: Обработка сигналов
+cpp
+Copy
+Download
+#include "include/dsp/conv_algorithm.h"
+#include "include/dsp/hilbert_algorithm.h"
+#include "include/dsp/resample_algorithm.h"
+
+void signal_processing(float* audio, int length, float sampleRate) {
+    // 1. Свертка
+    float* kernel = (float*)malloc(64 * sizeof(float));
+    // Заполнение ядра фильтра...
+    float* filtered;
+    compute_convolution(audio, length, kernel, 64, &filtered);
+    
+    // 2. Преобразование Гильберта
+    Complex* analytic;
+    hilbert_transform(audio, length, &analytic);
+    
+    // 3. Передискретизация
+    float* resampled;
+    resample_audio(audio, length, sampleRate, 22050.0f, &resampled);
+    
+    free(kernel);
+    free(filtered);
+    free(analytic);
+    free(resampled);
+}
+Заключение
+Руководство использует только функции, реально существующие в заголовочных файлах из вашего архива. Все сигнатуры функций взяты непосредственно из кода.
+ 

@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"E:/projects/audioFlux_cpp/build/cmake_install.cmake",
+		"E:/projects/audioFlux_cpp/build/examples/cmake_install.cmake",
+		"E:/projects/audioFlux_cpp/build/tests/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

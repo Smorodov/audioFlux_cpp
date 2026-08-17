@@ -1,0 +1,5 @@
+if(EXISTS "E:/projects/audioFlux_cpp/build/tests/test_audioFlux_e3b0c442_tests.cmake")
+  include("E:/projects/audioFlux_cpp/build/tests/test_audioFlux_e3b0c442_tests.cmake")
+else()
+  add_test(test_audioFlux_NOT_BUILT test_audioFlux_NOT_BUILT)
+endif()

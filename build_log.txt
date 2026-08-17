@@ -1,0 +1,10 @@
+Build started at 13.08.2026  8:30:04,29 
+-- Configuring done (0.2s)
+-- Generating done (0.1s)
+-- Build files have been written to: E:/projects/audioFlux_cpp/build
+[ 92%] Built target audioFlux
+[ 94%] Built target spectral_features
+[ 97%] Built target test_audioFlux
+[ 98%] Building CXX object examples/CMakeFiles/real_spectral.dir/real_spectral.cpp.obj
+[100%] Linking CXX executable real_spectral.exe
+[100%] Built target real_spectral
